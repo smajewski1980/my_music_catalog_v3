@@ -114,10 +114,17 @@
     .recordsInfoInnerWrapper {
       position: relative;
       width: min(95dvw, 500px);
+      align-self: center;
 
       img {
         display: block;
         width: 100%;
+      }
+
+      p:not(.artist):not(.title) span:not(.keySpan),
+      .sleeve_condition::before,
+      .record_condition::before {
+        font-size: clamp(6px, 2.95dvw, 15.5px);
       }
 
       p {
@@ -131,13 +138,16 @@
         transform: translateX(-50%);
         line-height: 1.1;
         width: 70%;
-        height: 3lh;
-        display: grid;
-        place-content: safe center;
+        height: 13%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
 
-        @media (max-width: 500px) {
-          height: 2.25lh;
-          overflow: scroll;
+        .valSpan {
+          display: block;
+          width: 100%;
+          font-size: inherit;
         }
       }
 
@@ -146,19 +156,26 @@
       }
 
       .title {
-        line-height: 1.2;
-        top: 57%;
+        line-height: 1.05;
+        top: 55.5%;
         left: 15%;
         width: 70%;
-        height: 4.25lh;
+        height: 14.5%;
         color: var(--vintage-record-gold);
-        display: grid;
-        place-content: safe center;
-        overflow-y: auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+
+        .valSpan {
+          display: block;
+          width: 100%;
+          font-size: inherit;
+        }
 
         @media (max-width: 500px) {
-          top: 56%;
-          height: 3lh;
+          top: 57%;
+          height: 3rem;
         }
       }
 
@@ -173,15 +190,11 @@
       .location::first-line {
         text-transform: capitalize;
       }
-
       .year {
         bottom: 15.5%;
-        left: 45%;
+        left: 50%;
+        transform: translateX(-50%);
         color: var(--vintage-record-gold);
-
-        @media (max-width: 500px) {
-          left: 44%;
-        }
       }
 
       .title .keySpan,
@@ -203,7 +216,6 @@
       .sleeve_condition {
         top: 50.5%;
         left: 12%;
-        letter-spacing: -1px;
         color: var(--vintage-record-gold);
 
         &::before {
@@ -214,7 +226,6 @@
         top: 50.5%;
         right: 13%;
         color: var(--vintage-record-gold);
-        letter-spacing: -1px;
 
         &::before {
           content: "Record Cond. ";
@@ -254,9 +265,11 @@
 }
 
 .resultItem {
+  max-width: 100%;
   p {
-    font-size: 1.125rem;
+    font-size: clamp(1rem, 0.9637rem + 0.1613vw, 1.125rem);
     text-align: center;
+    overflow-wrap: break-word;
   }
 
   p:first-child {
@@ -268,7 +281,6 @@
   }
 
   &:not(:last-of-type) + span {
-    /* + span { */
     height: 3px;
     width: 50%;
     display: block;

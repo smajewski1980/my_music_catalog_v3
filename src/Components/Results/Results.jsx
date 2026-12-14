@@ -1,7 +1,76 @@
 import styles from "./Results.module.css";
-import { useState, useContext, useEffect, Fragment } from "react";
+import {
+  useState,
+  useContext,
+  useEffect,
+  Fragment,
+  useRef,
+  useLayoutEffect,
+} from "react";
 import { CatalogContext } from "../../Context/CatalogContext";
 import { useOnInView } from "react-intersection-observer";
+
+const InfoField = ({ fieldKey, displayValue, useFit }) => {
+  const containerRef = useRef(null);
+  const textRef = useRef(null);
+
+  useLayoutEffect(() => {
+    if (!useFit || !containerRef.current || !textRef.current) return;
+
+    const container = containerRef.current;
+    const textEl = textRef.current;
+
+    const calculateFit = () => {
+      const maxWidth = container.clientWidth;
+      const maxHeight = container.clientHeight;
+      if (!maxWidth || !maxHeight) return;
+
+      let low = 7;
+      let high = Math.min(32, maxHeight * 0.45);
+      let best = low;
+
+      while (high - low > 0.5) {
+        const mid = (low + high) / 2;
+        textEl.style.fontSize = `${mid}px`;
+
+        if (
+          textEl.scrollWidth <= maxWidth &&
+          textEl.scrollHeight <= maxHeight
+        ) {
+          best = mid;
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+
+      textEl.style.fontSize = `${best}px`;
+    };
+
+    calculateFit();
+    document.fonts?.ready.then(calculateFit);
+
+    const observer = new ResizeObserver(calculateFit);
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, [useFit, displayValue]);
+
+  return (
+    <p
+      ref={useFit ? containerRef : null}
+      className={styles[fieldKey]}
+    >
+      <span className={styles.keySpan}>{fieldKey} - </span>
+      <span
+        ref={useFit ? textRef : null}
+        className={styles.valSpan}
+      >
+        {displayValue}
+      </span>
+    </p>
+  );
+};
 
 const Results = ({
   filteredSearchResults,
@@ -116,27 +185,34 @@ const Results = ({
               />
             )}
             {Object.entries(selectedItem).map(([key, val]) => {
-              console.log(key);
-              return key === "tracks" ? (
-                <ol key={"tracks"}>
-                  {val.map((tr) => {
-                    return (
+              if (key === "tracks") {
+                return (
+                  <ol key='tracks'>
+                    {val.map((tr) => (
                       <li key={tr.track_id}>
                         {tr.artist} - {tr.track_name}
                       </li>
-                    );
-                  })}
-                </ol>
-              ) : (
-                <p
-                  key={key}
-                  className={styles[key]}
-                >
-                  <span className={styles.keySpan}>{key} - </span>
-                  <span className={styles.valSpan}>
-                    {val ? (val === "na" || val === 1234 ? "n/a" : val) : "n/a"}
-                  </span>
-                </p>
+                    ))}
+                  </ol>
+                );
+              }
+
+              const formattedVal = val
+                ? val === "na" || val === 1234
+                  ? "n/a"
+                  : val
+                : "n/a";
+
+              const shouldFitText =
+                format === "records" && (key === "artist" || key === "title");
+
+              return (
+                <InfoField
+                  key={`${key}-${formattedVal}`}
+                  fieldKey={key}
+                  displayValue={formattedVal}
+                  useFit={shouldFitText}
+                />
               );
             })}
           </div>
